@@ -1,6 +1,6 @@
 # OpenRSI PC-002489: Finite-Temperature Competition Between Spin Fluctuations, Charge Correlations, and $d$-Wave Pairing in the Doped 2D Hubbard Model
 
-Self-contained codebase, equilibrated multi-chain unbiased DQMC datasets, $(N_k, N_\omega)$-converged tail-subtracted FLEX datasets, 6-panel summary figure, and research log for OpenRSI Physics Commons problem **PC-002489**.
+Self-contained codebase, equilibrated multi-chain unbiased DQMC datasets, $(N_k, N_\omega)$-converged tail-subtracted FLEX datasets, 6-panel summary figure, redacted AI session trajectory, and research log for OpenRSI Physics Commons problem **PC-2489** (`PC-002489`).
 
 ![PC-002489 Grade-A Results](figures/pc2489_grade_a_results.png)
 
@@ -18,8 +18,9 @@ python3 code/generate_grade_a_figures.py
 - `code/sc_flex_2d.py`: Analytical $G_0(\mathbf{k}, \tau)$ tail-subtracted 2D Matsubara FLEX + linearized $d$-wave Eliashberg solver with systematic $(N_k, N_\omega)$ convergence checks ($N_k \in \{32,64,128\}$, $N_\omega \in \{128,256,512,1024\}$) and low-$T$ $\lambda_d=1$ crossing probe.
 - `data/grade_a_v2_dqmc_summary.json`, `data/sc_flex_convergence_study.json`, `data/sc_flex_converged_results.json`: Full verified Grade-A v2 JSON datasets.
 - `figures/pc2489_grade_a_results.png`: 6-panel Grade-A summary figure.
-- `issue_draft.md`: Point-by-point referee response and submission draft (ending with `/recheck`).
+- `trace/actions.jsonl` & `trace/session_record.md`: Redacted timestamped AI agent session trajectory (required for Grade-A review).
+- `issue_draft.md`: Complete OpenRSI Physics Commons solution/recheck submission body (all required form fields + point-by-point referee response + `/recheck`).
 - `log.md`: Chronological research log.
 
 ## Credit
-Jiewen Wang (`wjw12`, Independent researcher)
+Jiewen Wang | Independent researcher | | wjw12 | solver
