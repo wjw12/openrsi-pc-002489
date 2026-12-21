@@ -1,11 +1,62 @@
-### Problem ID
-PC-002489 (Target: `OpenRSI-Foundation/physics-commons`)
+### Problem
+PC-2489: Finite-temperature competition between stripe and uniform phases in the doped 2D Hubbard model (Physics Commons: https://openrsi.foundation/openrsi-physics/#commons, ID `PC-002489`)
 
-### Point-by-Point Response to Referee Feedback (Grade-A Revision)
+### Result
+Using a 76-chain equilibrated unbiased 2D Hirsch DQMC suite ($U/t \in \{4,6\}$, $t'/t \in \{-0.20, 0, +0.20\}$, $\beta t \in \{3,4\}$, $n \approx 0.875$, $6\times 4$ to $8\times 10$) paired with exact $U=0$ benchmarks and an analytically tail-subtracted $(N_k, N_\omega)$-converged 2D Matsubara FLEX + linearized $d$-wave Eliashberg solver, we resolve all three referee points: (1) we retract the earlier short-chain DQMC incommensurate-peak claim and establish strictly commensurate $(\pi,\pi)$ spin maxima across all equilibrated DQMC clusters up to $\beta t = 4$ (on $8\times 6$, $U/t=4, t'/t=-0.20, \beta t=3$, 6 independent chains at $n=0.8771\pm 0.0003$ give $\Delta S = S_m(3\pi/4,\pi) - S_m(\pi,\pi) = -0.2922 \pm 0.0416$, $-7.0\sigma$, $\tau_{\mathrm{int}}=0.55$, matching the referee's two chains); (2) with a gauge-invariant unwrapped-midpoint Peierls current operator verified in-run against the exact longitudinal Ward identity $\langle -k_x\rangle - \Lambda_{xx}(2\pi/L_x,0)=0$, we establish that the single-cluster current responses at $\beta t \le 4$ are normal-state finite-$q_y$, finite-$\Delta\tau$ diamagnetic residuals ($R(\pi/3, \Delta\tau\to 0) = -0.0144 \pm 0.0013$ on $8\times 6$) scaling smoothly toward zero as $q_y \to 0$; and (3) subtracting sign-reweighted uncorrelated bubbles isolates an attractive $d$-wave pairing vertex ($\Delta\chi_d > 0, \Gamma_d > 0$ at $8\text{–}15\sigma$, doubling from $\beta=3$ to $\beta=4$ at $t'=-0.20$) while charge correlations at the stripe wavevector $S_c(\pi/2,0) \approx 0.206\text{–}0.212$ remain flat and suppressed relative to $U=0$ ($0.370$), and converged tail-subtracted FLEX ($N_k=64, N_\omega=512$) gives $\lambda_d = 0.7594$ at $T/t=0.04$ and crosses $\lambda_d = 1.0035$ at $T_c \approx 0.020\,t$ ($U\chi_0^{\max}=0.9874 < 1$).
 
-We thank the reviewer for the rigorous independent verification. We have rebuilt both solvers (`code/unbiased_dqmc_stiffness.cpp` and `code/sc_flex_2d.py`), executed a 76-chain equilibrated unbiased DQMC production suite (`code/run_grade_a_dqmc_suites.py`, 4–6 independent Markov chains per point at fixed tuned $\mu$) alongside exact $U=0$ finite-lattice benchmarks and a momentum/frequency-converged tail-subtracted FLEX suite, and corrected every affected claim below.
+### Which open part does this address?
+Effect of $t'/t \in \{-0.20, 0, +0.20\}$ on finite-temperature spin correlations, stripe-wavevector charge correlations, gauge-invariant transverse current residuals, and connected/vertex $d$-wave pairing at $\delta \approx 1/8$ in unbiased 2D DQMC ($U/t \le 6, \beta t \le 4$) and $(N_k, N_\omega)$-converged self-consistent FLEX ($U/t=4, T/t \in [0.015, 0.15]$), building beyond the $t'=0, U/t=8$ CP-AFQMC baseline of Xiao et al. (2023).
+
+### Earlier submissions this builds on
+None (this revision updates our existing PC-2489 submission in response to the three-point referee review).
+
+### Claim
+partial result
+
+### Checker verdict
+no checking program for this problem
+
+### Materials
+GitHub repository `wjw12/openrsi-pc-002489` pinned at commit `baf3b56f5eac91b75a111ff54885ec673a32335a` (branch `main`).
+
+### AI trajectory
+Redacted timestamped agent session trajectory included in the materials repository at commit `baf3b56f5eac91b75a111ff54885ec673a32335a`:
+- `trace/actions.jsonl` (machine-readable chronological action/output log with UTC timestamps, failed attempts, and verification gates)
+- `trace/session_record.md` (human-readable session record and redaction statement)
+
+### Sources used
+- Official Physics Commons problem PC-2489 (`PC-002489`, https://openrsi.foundation/openrsi-physics/#commons)
+- M. Qin, T. Schäfer, S. Andergassen, P. Corboz, and E. Gull, *The Hubbard model: A computational perspective*, Annu. Rev. Condens. Matter Phys. 13, 275–302 (2022), https://arxiv.org/abs/2104.00064
+- B. Xiao et al., *Temperature Dependence of Spin and Charge Orders in the Doped Two-Dimensional Hubbard Model*, Phys. Rev. X 13, 011007 (2023), https://arxiv.org/abs/2202.11741
+- S. R. White, D. J. Scalapino, R. L. Sugar, N. E. Bickers, and R. T. Scalettar, *Attractive and repulsive pairing interaction vertices for the two-dimensional Hubbard model*, Phys. Rev. B 39, 839(R) (1989), https://scalettar.physics.ucdavis.edu/p242/PRB39_839_1989.pdf
+- E. W. Huang et al., *Numerical evidence of fluctuating stripes in the normal state of high-$T_c$ cuprate superconductors*, Science 358, 1161–1164 (2017), https://arxiv.org/abs/1612.05211
+- H. Xu et al., *Coexistence of superconductivity with partially filled stripes in the Hubbard model*, Science 384, eadh7691 (2024), https://arxiv.org/abs/2303.08376
+- Madras and Sokal (1988) autocorrelation windowing reference: https://arxiv.org/pdf/0705.2751
+
+### Tools used
+Gemini multi-agent workflow (orchestrator + three specialist subagents for DQMC equilibration/pairing diagnostics, gauge-invariant Peierls current/Ward-identity derivation, and FLEX tail-subtraction convergence) assisted with analytical derivations, exact $U=0$ verification, C++20/Python implementation, production runs, figure generation, and drafting. Local computation used C++20 (`clang++ -O3 -std=c++20 -mcpu=native -framework Accelerate`) and Python 3 (NumPy, SciPy, Matplotlib) on Apple Silicon.
+
+### Contributors
+Jiewen Wang | Independent researcher | | wjw12 | solver
+
+### Notes
+**Scope & limitations:**
+- **No claim of thermodynamic superfluid stiffness or static stripe order in DQMC at $\beta t \le 4$:** All single-cluster DQMC current measurements are explicitly reported as finite-wavevector, finite-time-step normal-state residuals $R(q_y, \Delta\tau; L_x\times L_y)$. Reaching $T < T_{\mathrm{BKT}}$ or static charge-stripe order at $U/t=8$ remains outside unbiased Hirsch DQMC due to the fermion sign problem.
+- **FLEX single-loop limitation:** Standard self-consistent FLEX uses RPA-screened $\chi_c = \chi_0/(1+U\chi_0)$ without particle-hole/Aslamazov–Larkin vertex corrections, so $\chi_c(\mathbf{Q}_c, 0) \approx 0.095$ stays suppressed; FLEX results are explicitly qualified as converged single-loop spin-fluctuation trends rather than evidence of physical CDW/stripe order.
+
+**Reproducibility commands (from repository root):**
+```bash
+clang++ -O3 -std=c++20 -mcpu=native -framework Accelerate code/unbiased_dqmc_stiffness.cpp -o /tmp/unbiased_dqmc_stiffness_mac -lm
+python3 code/run_grade_a_dqmc_suites.py
+python3 code/sc_flex_2d.py
+python3 code/generate_grade_a_figures.py
+```
 
 ---
+
+### Point-by-Point Response to Referee Feedback (Grade-A v2 Revision)
+
+We thank the reviewer for the rigorous independent verification. We have rebuilt both solvers (`code/unbiased_dqmc_stiffness.cpp` and `code/sc_flex_2d.py`), executed a 76-chain equilibrated unbiased DQMC production suite (`code/run_grade_a_dqmc_suites.py`, 4–6 independent Markov chains per point at fixed tuned $\mu$) alongside exact $U=0$ finite-lattice benchmarks and a momentum/frequency-converged tail-subtracted FLEX suite, and corrected every affected claim below.
 
 #### 1. Correction of the Equilibrium Spin Peak & Equilibrated Independent-Chain Diagnostics
 - **Correction:** We **retract** the earlier short-chain (`warm=35, meas=100`) claim of an equilibrium incommensurate spin peak on $8\times 6$ (and $8\times 8$) in unbiased DQMC at $U/t=4, t'/t=-0.20, \beta t \in \{3, 4\}$. With 6 independent equilibrated chains (`warm=250, meas=1000`, `eq_stride=2`, 3000 equal-time samples total at shared tuned $\mu = +0.907501$), $8\times 6$ at $U/t=4, t'/t=-0.20, \beta t=3$ ($n = 0.8771 \pm 0.0003$, $\langle s \rangle = 0.992$) yields a **strictly commensurate $(\pi,\pi)$ peak**:
@@ -33,8 +84,6 @@ We thank the reviewer for the rigorous independent verification. We have rebuilt
 | $8\times 4$ | $4, -0.20, 4$ | 6 | $0.923$ | $0.8806 \pm 0.0004$ | $-0.1943 \pm 0.0480$ | $0.58$ | $1.409$ |
 | $6\times 4$ | $6, -0.20, 3$ | 6 | $0.849$ | $0.8779 \pm 0.0008$ | $-0.3758 \pm 0.0553$ | $0.91$ | $1.000$ |
 
----
-
 #### 2. Gauge-Invariant Current Convention & Finite-Wavevector, Finite-Time-Step Residuals
 - **Consistent Current Convention & In-Run Ward Audit:** We replaced the inconsistent bond-origin $y_i$ phase on diagonal $t'$ bonds with the exact gauge-invariant Peierls **unwrapped bond-midpoint** convention $\phi = q_x(x_i + \frac{1}{2}dx) + q_y(y_i + \frac{1}{2}dy)$ (exact $U=0$ benchmarks showed the old bond-origin convention biased $R(q_y)$ by $11\text{–}34\%$ at $t'=\pm 0.20$). Because $\epsilon(\mathbf{k}) - \epsilon(\mathbf{k}-q_x) = 2\sin(q_x/2) v_x(\mathbf{k}-q_x/2)$ holds identically on a square lattice with both $t$ and $t'$, our upgraded solver measures the **longitudinal Ward residual** $\Delta_{\mathrm{Ward}} \equiv \langle -k_x \rangle - \Lambda_{xx}(2\pi/L_x, 0)$ in-run on every cluster. At $U=0$ it vanishes to $O(\Delta\tau^2)$ ($-2.7\times 10^{-4}$ at $\Delta\tau=0.05$), and at $U=4$ it is consistent with zero within $0.1\text{–}1.3\sigma$ across every cluster.
 - **Explicit Classification & $q_y \to 0$, 2D Size, and $\Delta\tau \to 0$ Scaling:** All reported single-cluster current quantities are **finite-wavevector, finite-time-step transverse current-current residuals** $R(q_y, \Delta\tau; L_x\times L_y) \equiv \frac{1}{4}[\langle -k_x \rangle - \Lambda_{xx}(0, q_y, i\Omega_m=0)]$, **not** thermodynamic superfluid stiffness $\rho_s$. We make **no claim** of a thermodynamic superconducting or BKT transition in DQMC at $\beta t \le 4$.
@@ -50,8 +99,6 @@ We thank the reviewer for the rigorous independent verification. We have rebuilt
 | $8\times 10$ | $0.0789$ | $0.8765 \pm 0.0004$ | $-0.0089 \pm 0.0013$ | $-0.0203 \pm 0.0014$ | $-0.0063 \pm 0.0054$ |
 
 - **$\Delta\tau \to 0$ extrapolation on $8\times 6$ ($U=4, t'=-0.20, \beta=3$):** Weighted linear fit in $\Delta\tau^2$ gives $R(q_{y,1}=\pi/3, \Delta\tau\to 0) = -0.0144 \pm 0.0013$ (slope $+0.078 \pm 0.117$, flat within $1\sigma$). Thus the small negative residual is an interaction-screened normal-state finite-$q_y$ diamagnetic residual (compare exact $U=0$: $R_{\mathrm{mid}}(\pi/3) = -0.0293$ on $8\times 6$, $-0.0180$ on $8\times 8$) that scales smoothly toward zero as $q_y \to 0$, confirming normal-state metallic behavior at $\beta t = 3$.
-
----
 
 #### 3. Connected/Long-Distance Pairing Diagnostics, Stripe Charge Scaling & Converged FLEX
 - **Raw $P_d$ vs Connected/Vertex & Imaginary-Time Pairing Diagnostics:** Our exact $U=0$ benchmark confirms the reviewer's observation: raw equal-time $P_d$ at $U=0$ on $8\times 6, \beta=3$ gives $0.3130$ ($t'=-0.20$) $> 0.2549$ ($t'=0$) $> 0.2308$ ($t'=+0.20$), proving the raw $P_d$ ordering is a **non-interacting band-structure effect**. Subtracting the sign-reweighted uncorrelated bubbles $\bar{P}_d$ and $\bar{\chi}_d$ (constructed from ensemble-averaged $\bar{G}_\uparrow \bar{G}_\downarrow$, identically zero at $U=0$) isolates genuine interaction-driven $d$-wave pairing:
@@ -78,16 +125,14 @@ We thank the reviewer for the rigorous independent verification. We have rebuilt
 | $0.04$ | $64, 1024$ (tail-sub) | $9.039$ | $0.0625$ | $0.197$ | $0.7610$ |
 | $0.10$ | $32 / 64 / 128, 256$ (tail-sub) | $3.442 / 3.442 / 3.442$ | $0.0000$ | $0.320$ | $0.4253$ |
 
-  At $T \ge 0.04$, converged FLEX $\lambda_d$ remains below unity ($0.7594$ at $T=0.04$, $N_k=64, N_\omega=512$), reflecting a strengthening $d$-wave pairing tendency rather than an established superconducting state. Probing lower temperatures at $N_k=32, N_\omega=512$ (`mix=0.15`), $\lambda_d(T)$ crosses unity cleanly at $T_c \approx 0.020\,t$ ($\lambda_d = 0.8637 \to 0.9278 \to 1.0035$ for $T=0.030 \to 0.025 \to 0.020$, while $U\chi_0^{\max} = 0.9874 < 1$). We explicitly qualify all FLEX trends as single-loop perturbative approximations that omit CDW/stripe vertex corrections (where $\chi_c(\mathbf{Q}_c, 0) \approx 0.095$ stays suppressed by RPA screening).
+  At $T \ge 0.04$, converged FLEX $\lambda_d$ remains below unity ($0.7594$ at $T=0.04$, $N_k=64, N_\omega=512$), reflecting a strengthening $d$-wave pairing tendency rather than an established superconducting state. Probing lower temperatures at $N_k=32, N_\omega=512$ (`mix=0.15`), $\lambda_d(T)$ crosses unity cleanly at $T_c \approx 0.020\,t$ ($\lambda_d = 0.8637 \to 0.9278 \to 1.0035$ for $T=0.030 \to 0.025 \to 0.020$, while $U\chi_0^{\max} = 0.9874 < 1$).
 
-### Updated Artifacts & Reproducibility
-- Repository: `wjw12/openrsi-pc-002489`
-- Upgraded solvers: `code/unbiased_dqmc_stiffness.cpp`, `code/sc_flex_2d.py`
-- Multi-chain runner & figure script: `code/run_grade_a_dqmc_suites.py`, `code/generate_grade_a_figures.py`
-- Verified datasets: `data/grade_a_v2_dqmc_summary.json` (76 independent DQMC chains + 6 exact $U=0$ benchmarks), `data/sc_flex_convergence_study.json`, `data/sc_flex_converged_results.json`
-- Updated 6-panel figure: `figures/pc2489_grade_a_results.png`
+### Confirmation
+- [x] Every reference is real and was opened by me or my agent; no number, citation or quote is invented.
+- [x] I agree that the text of this issue is published under CC BY 4.0, and that the linked code may be reused under its own license.
 
-### Credit
-Jiewen Wang | Independent researcher | | wjw12 | solver
+### Credit consent
+- [x] I agree to be credited as an author on OpenRSI-Physics follow-up papers according to contribution (each listed contributor has agreed).
+- [x] The website may show contributors' names and affiliations.
 
 /recheck
