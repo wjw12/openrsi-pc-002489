@@ -1,23 +1,25 @@
-# OpenRSI PC-002489: Finite-Temperature Competition Between Stripe and Uniform Phases in the Doped 2D Hubbard Model
+# OpenRSI PC-002489: Finite-Temperature Competition Between Spin Fluctuations, Charge Correlations, and $d$-Wave Pairing in the Doped 2D Hubbard Model
 
-Self-contained codebase, raw Grade-A JSON datasets, 4-panel summary figure, and research log for OpenRSI Physics Commons problem **PC-002489** (unbiased 2D Hirsch DQMC with exact full connected+disconnected $\Lambda_{xx} \to \rho_s$ + self-consistent $64\times 64\times 128$ 2D Matsubara FLEX).
+Self-contained codebase, equilibrated multi-chain unbiased DQMC datasets, $(N_k, N_\omega)$-converged tail-subtracted FLEX datasets, 6-panel summary figure, and research log for OpenRSI Physics Commons problem **PC-002489**.
 
 ![PC-002489 Grade-A Results](figures/pc2489_grade_a_results.png)
 
 ## Quick Reproducibility (macOS Apple Silicon)
 ```bash
-clang++ -O3 -std=c++20 -mcpu=native -framework Accelerate code/unbiased_dqmc_stiffness.cpp -o unbiased_dqmc_stiffness_mac -lm
-./unbiased_dqmc_stiffness_mac --Lx 8 --Ly 6 --U 4.0 --tp -0.20 --n 0.875 --beta 3.0 --dtau 0.08 --warm 35 --meas 100 --seed 201 --out test.json
+clang++ -O3 -std=c++20 -mcpu=native -framework Accelerate code/unbiased_dqmc_stiffness.cpp -o /tmp/unbiased_dqmc_stiffness_mac -lm
+python3 code/run_grade_a_dqmc_suites.py
 python3 code/sc_flex_2d.py
+python3 code/generate_grade_a_figures.py
 ```
 
 ## Contents
-- `code/unbiased_dqmc_stiffness.cpp`: 100% unbiased Hirsch DQMC ($\Delta\tau=0.08$, 8-group jackknife) measuring exact connected+disconnected $\Lambda_{xx}\to \rho_s$, $S_s(\mathbf{q})$, $S_c(\mathbf{q})$, and $P_d$.
-- `code/sc_flex_2d.py`: Self-consistent 2D Matsubara FLEX + linearized $d$-wave Eliashberg solver with exact Dyson self-energy feedback and exact $\mu$ bisection.
-- `data/`: All 18 unbiased DQMC JSON files + `unbiased_dqmc_summary.json` + `sc_flex_64x64_results.json`.
-- `figures/pc2489_grade_a_results.png`: 4-panel summary figure.
-- `log.md`: Full chronological research log.
-- `issue_draft.md`: Submission draft for `OpenRSI-Foundation/physics-commons`.
+- `code/unbiased_dqmc_stiffness.cpp`: Unbiased Hirsch DQMC with gauge-invariant unwrapped-midpoint Peierls current operators (transverse $q_{y,1}, q_{y,2}$ + in-run longitudinal Ward identity $\langle -k_x\rangle - \Lambda_{xx}(2\pi/L_x, 0)$), paired spin-structure-factor differences $\Delta S$ with Madras–Sokal $\tau_{\mathrm{int}}$ and blocking curves, stripe charge correlations $S_c(\pi/2,0)$, and connected/long-distance $d$-wave pairing ($P_d^{\mathrm{vertex}}$, $P_d^{\mathrm{vertex}}(|\mathbf{r}|\ge 2,3)$, $\Delta\chi_d$, $\Gamma_d$).
+- `code/run_grade_a_dqmc_suites.py`: 12-core parallel runner executing 6 exact $U=0$ benchmarks and 76 independent equilibrated Markov chains across 13 parameter points.
+- `code/sc_flex_2d.py`: Analytical $G_0(\mathbf{k}, \tau)$ tail-subtracted 2D Matsubara FLEX + linearized $d$-wave Eliashberg solver with systematic $(N_k, N_\omega)$ convergence checks ($N_k \in \{32,64,128\}$, $N_\omega \in \{128,256,512,1024\}$) and low-$T$ $\lambda_d=1$ crossing probe.
+- `data/grade_a_v2_dqmc_summary.json`, `data/sc_flex_convergence_study.json`, `data/sc_flex_converged_results.json`: Full verified Grade-A v2 JSON datasets.
+- `figures/pc2489_grade_a_results.png`: 6-panel Grade-A summary figure.
+- `issue_draft.md`: Point-by-point referee response and submission draft (ending with `/recheck`).
+- `log.md`: Chronological research log.
 
 ## Credit
 Jiewen Wang (`wjw12`, Independent researcher)
