@@ -5,7 +5,7 @@ Subprocess-parallel 12-core Mac runner for:
 """
 import concurrent.futures, json, os, pathlib, subprocess, sys, time
 
-BASE = pathlib.Path("/Users/jw/fermion-sign/scratch/openrsi-2026-12-19")
+BASE = pathlib.Path(__file__).resolve().parents[2]  # superseded script; expected sibling folders PC-002489 and PC-005486
 ENV = os.environ.copy()
 ENV["VECLIB_MAXIMUM_THREADS"] = "1"
 ENV["OMP_NUM_THREADS"] = "1"

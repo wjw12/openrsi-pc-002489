@@ -1,5 +1,5 @@
 """
-PC-002489 Grade-A Solver 1: Tail-Subtracted, (Nk, Nw)-Converged 2D Matsubara FLEX
+PC-002489: Tail-Subtracted 2D Matsubara FLEX
 + Linearized d-Wave Eliashberg Solver
 ---------------------------------------------------------------------------------
 Upgrades addressing Referee Point 3:
@@ -13,8 +13,9 @@ Upgrades addressing Referee Point 3:
   4. Explicit reporting of charge susceptibility chi_c at both (pi, pi) and the
      stripe charge wavevector Q_c = (4*pi*delta_s, 0) / (pi/2, 0), noting the
      physical limitation that single-loop FLEX omits CDW vertex corrections.
-  5. Converged low-T Eliashberg probe showing lambda_d < 1 at T >= 0.04 and
-     crossing lambda_d = 1 near T_c ~ 0.020 t before the Stoner instability.
+  5. Low-T points at T <= 0.030 on a 32 x 32 grid with 512 frequencies (coarser in momentum
+     than the 64 x 64 points at T >= 0.04). The last one, T = 0.015, does not converge.
+     code/flex_crossing_check.py repeats the crossing lambda_d = 1 on finer grids.
 """
 
 import concurrent.futures

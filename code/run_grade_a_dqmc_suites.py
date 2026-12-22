@@ -1,6 +1,6 @@
 """
-PC-002489 Grade-A Multi-Chain DQMC Production Suite (12-Core Apple Silicon)
----------------------------------------------------------------------------
+PC-002489 Multi-Chain DQMC Production Suite (12 cores, Apple Silicon)
+---------------------------------------------------------------------
 Addresses all three referee points with equilibrated independent Markov chains:
   - Suite 0: Exact U=0 finite-lattice benchmarks (8x6, 8x8; tp in {-0.20, 0, +0.20})
              proving raw Pd ordering is non-interacting while Pd_vertex == 0 and
@@ -9,14 +9,14 @@ Addresses all three referee points with equilibrated independent Markov chains:
              6 independent equilibrated chains (fixed tuned mu per parameter point,
              warm=250, meas=1000, eq_stride=2, ut_stride=8 -> 3000 eq / 750 ut samples)
              with paired dS = S(Q_IC) - S(pi,pi), Madras-Sokal tau_int, blocking curves,
-             Gelman-Rubin R-hat, between-chain chi^2/dof, charge correlations at
+             between-chain chi^2/dof, charge correlations at
              stripe wavevector Sc(pi/2, 0) vs Sc(pi, pi), and connected/long-distance
              pairing diagnostics (Pd_vertex, Pd_vertex(|r|>=2,3), dchi_d, Gamma_d).
   - Suite 2 (Referee Point 2):
              Gauge-invariant midpoint Peierls current residuals R(qy1), R(qy2),
              in-run longitudinal Ward identity check (<-kx> - Lam_xx(2pi/Lx, 0)),
-             2D finite-size & qy->0 scaling (6x6, 8x4, 8x6, 8x8, 8x10) and
-             dtau->0 Trotter scaling (dtau in {0.125, 0.08, 0.05}) at controlled n=0.875.
+             sizes 6x6, 8x4, 8x6, 8x8, 8x10 and time steps
+             dtau in {0.125, 0.08, 0.05} on 8x6. Target n=0.875; actual n = 0.8745 to 0.8821.
 """
 
 import concurrent.futures
@@ -30,6 +30,25 @@ import numpy as np
 BIN = "/tmp/unbiased_dqmc_stiffness_mac"
 DATA_DIR = pathlib.Path("data/grade_a_v2")
 DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+
+# Seed offsets of the published chains. The first version used abs(hash(label)) % 500, which Python
+# changes from process to process, so a rerun drew other seeds. The values below are the ones used.
+SEED_OFFSET = {
+    "S1_6x4_U6_tpm02_b3": 213,
+    "S1_8x4_U4_tpm02_b3": 32,
+    "S1_8x4_U4_tpm02_b4": 128,
+    "S1_8x6_U4_tp00_b3": 203,
+    "S1_8x6_U4_tpm02_b3": 71,
+    "S1_8x6_U4_tpm02_b4": 165,
+    "S1_8x6_U4_tpp02_b3": 142,
+    "S1_8x8_U4_tp00_b3": 128,
+    "S1_8x8_U4_tpm02_b3": 54,
+    "S2_6x6_U4_tpm02_b3": 397,
+    "S2_8x10_U4_tpm02_b3": 422,
+    "S2_8x6_dt0050": 399,
+    "S2_8x6_dt0125": 74,
+}
 
 
 def run_one(args_dict, out_file):
@@ -71,7 +90,8 @@ def pool_chains(chains):
     Combine m independent chains (equal length) with:
       - Unweighted mean across chains & between-chain SE
       - Inverse-variance weighted mean & chi^2 / dof consistency test
-      - Multi-chain Gelman-Rubin R-hat proxy using within-chain jackknife var vs between-chain var
+      - The fields named *_Rhat are NOT the Gelman-Rubin R-hat. They are max(1, spread of the chain means /
+        rms jackknife error of one chain). code/verify_claims.py computes the usual R-hat.
       - Pooled blocking curve and max/mean Madras-Sokal tau_int
     """
     m = len(chains)
@@ -115,7 +135,7 @@ def pool_chains(chains):
                 w = 1.0 / (errs ** 2)
                 wmean = float(np.sum(w * vals) / np.sum(w))
                 chi2 = float(np.sum(((vals - wmean) / errs) ** 2))
-                # Gelman-Rubin style variance ratio R_hat using within-chain SE^2 vs between-chain var
+                # Spread of the chain means over the jackknife error of one chain (not the Gelman-Rubin R-hat)
                 W_var = float(np.mean(errs ** 2))
                 B_var = float(np.var(vals, ddof=1)) if m > 1 else 0.0
                 rhat = math.sqrt(1.0 + max(0.0, B_var - W_var) / max(W_var, 1e-12)) if m > 1 else 1.0
@@ -204,7 +224,7 @@ def main():
     all_jobs = []
     for (lbl, Lx, Ly, U, tp, beta, dtau, n_chains, warm, meas, ut_stride) in specs:
         for c_idx in range(n_chains):
-            seed = 1000 + c_idx * 137 + abs(hash(lbl)) % 500
+            seed = 1000 + c_idx * 137 + SEED_OFFSET[lbl]
             out_f = DATA_DIR / f"{lbl}_c{c_idx}.json"
             all_jobs.append((lbl, c_idx, {
                 "Lx": Lx, "Ly": Ly, "U": U, "tp": tp, "n": 0.875,

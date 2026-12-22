@@ -3,7 +3,7 @@
 - **Problem:** PC-2489 — *Finite-temperature competition between stripe and uniform phases in the doped 2D Hubbard model*
 - **AI System & Architecture:** Gemini multi-agent workflow (1 orchestrator + 3 parallel read-only specialist subagents for theoretical derivation, exact $U=0$ benchmarking, and literature verification; orchestrator executed local C++20/Python builds, production runs, and visual verification).
 - **Machine-Readable Event Log:** [`trace/actions.jsonl`](actions.jsonl)
-- **Redaction Statement:** All local user home paths, container paths, internal conversation IDs, credentials, and private metadata have been removed. Every timestamped step, failed attempt, pivot, and quantitative result is preserved faithfully.
+- **Redaction Statement:** All local user home paths, container paths, internal conversation IDs, credentials, and private metadata have been removed. This record and `actions.jsonl` are logs written by the agents, not an original session export, and the entries of 19 December have rounded times. For the second revision the original export is in [`revision2_session.txt`](revision2_session.txt), with the same events in `revision2_session.jsonl`. It leaves out steps that concern other submissions, outputs that read private project notes, and reasoning text, which is not stored in the clear. Personal paths are written `[home]` and `[work]`.
 
 ## Session Chronology & Multi-Agent Division of Labor
 
@@ -35,3 +35,11 @@ Following the three-point referee review requiring `/recheck`, the orchestrator 
   - 76 independent equilibrated DQMC chains across 13 parameter points (`data/grade_a_v2_dqmc_summary.json`).
   - FLEX $U=0$ Lindhard gate + $(N_k, N_\omega)$ convergence gate (`data/sc_flex_convergence_study.json`, `data/sc_flex_converged_results.json`).
   - Full OpenRSI form-field audit (`join.txt` + `commons_founding.json`) and private-data leak check.
+
+### Phase 4 — Second Referee Review: Recomputation and Corrected Claims (`2026-12-22` UTC)
+- **AI system:** Claude Opus 5.6 in Claude Code (one agent), working from the published files. It did not take part in Phases 1–3.
+- **Trigger:** the second review asked for claims limited to the measured quantities, corrected pairing significances, and the actual grid of the FLEX crossing.
+- **Recomputation:** `code/verify_claims.py` rebuilds every quoted number from the 76 chain files and the FLEX files. The stored averages were right. The errors were in the text. Beyond the three points of the review it found the 8×4 rows missing from the pairing table, the 2.0 standard-error Ward residual on 6×6, the wrong sign word for the current residual, two unsupported statements on t′, a mislabelled R̂, a time-step error larger than the statistical errors, a biased time-integration rule, and a wrong reference.
+- **Independent checks:** exact diagonalization of the 2×2 cluster against new DQMC runs with the unmodified C++ code, and explicit momentum sums for FLEX on 4×4.
+- **FLEX grid check:** the criterion was written down before the run. FLEX crossing check: five grids, all converged, lambda_d = 1 at T/t = 0.0200 to 0.0207. Joint convergence is not demonstrated: 64×64 with 2048 frequencies and 128×128 with 512 were not completed. The job was killed at its memory limit and was not rerun.
+- **Failed attempts and limits:** the chain files hold no time series, so autocorrelation for pairing and currents could not be measured, only the scatter between chains. No new production DQMC was run. S_c(π/4,0) and static charge susceptibilities were never recorded and are not available.
